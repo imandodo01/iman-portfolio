@@ -29,6 +29,10 @@ describe("Iman portfolio", () => {
     expect(markup).toContain("React Native");
     expect(markup).toContain("MySQL · SQL Server");
     expect(markup).toContain('aria-label="Main navigation"');
+    expect(markup).toContain('aria-controls="primary-navigation"');
+    expect(markup).toContain('id="primary-navigation"');
+    expect(markup).toContain('fetchPriority="high"');
+    expect(markup).toContain('decoding="async"');
     expect(markup).toContain('aria-label="Collapse sidebar"');
     expect(markup).toContain('src="/images/steampunk-skull.png"');
   });

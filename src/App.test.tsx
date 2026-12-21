@@ -30,6 +30,7 @@ describe("Iman portfolio", () => {
     expect(markup).toContain("MySQL · SQL Server");
     expect(markup).toContain('aria-label="Main navigation"');
     expect(markup).toContain('aria-controls="primary-navigation"');
+    expect(markup).toContain('aria-label="Primary navigation"');
     expect(markup).toContain('id="primary-navigation"');
     expect(markup).toContain('fetchPriority="high"');
     expect(markup).toContain('decoding="async"');

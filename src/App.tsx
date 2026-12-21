@@ -32,6 +32,8 @@ export default function App() {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const mobileMenuRef = useRef<HTMLButtonElement>(null);
+  const sidebarRef = useRef<HTMLElement>(null);
+  const firstNavLinkRef = useRef<HTMLAnchorElement>(null);
   const [active, setActive] = useState("#home");
   const mainRef = useRef<HTMLElement>(null);
   const screenshotGalleryRef = useRef<HTMLDivElement>(null);
@@ -96,12 +98,35 @@ export default function App() {
 
   useEffect(() => {
     if (!mobileOpen) return;
+
+    firstNavLinkRef.current?.focus();
+
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         setMobileOpen(false);
         mobileMenuRef.current?.focus();
+        return;
+      }
+
+      if (event.key !== "Tab") return;
+
+      const focusable = sidebarRef.current?.querySelectorAll<HTMLElement>(
+        'a[href], button:not([disabled])',
+      );
+      if (!focusable?.length) return;
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
       }
     };
+
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [mobileOpen]);
@@ -120,9 +145,9 @@ export default function App() {
       >
         <Icon name={mobileOpen ? "close" : "menu"} />
       </button>
-      {mobileOpen && <button className={styles.scrim} type="button" aria-label="Close navigation" onClick={closeMobile} />}
+      {mobileOpen && <button className={styles.scrim} type="button" tabIndex={-1} aria-label="Close navigation" onClick={closeMobile} />}
 
-      <aside aria-label="Primary navigation" className={`${styles.sidebar} ${collapsed ? styles.sidebarCollapsed : ""} ${mobileOpen ? styles.sidebarOpen : ""}`}>
+      <aside ref={sidebarRef} role={mobileOpen ? "dialog" : undefined} aria-modal={mobileOpen ? true : undefined} aria-label="Primary navigation" className={`${styles.sidebar} ${collapsed ? styles.sidebarCollapsed : ""} ${mobileOpen ? styles.sidebarOpen : ""}`}>
         <a className={styles.brand} href="#home" onClick={() => { setActive("#home"); closeMobile(); }}>
           <span className={styles.brandMark}>I.</span>
           <span className={styles.brandText}>IMAN<small>SOFTWARE ENGINEERING</small></span>
@@ -131,6 +156,7 @@ export default function App() {
           {navigation.map((item) => (
             <a
               key={item.href}
+              ref={item.href === navigation[0].href ? firstNavLinkRef : undefined}
               href={item.href}
               className={active === item.href ? styles.navActive : ""}
               aria-current={active === item.href ? "location" : undefined}
